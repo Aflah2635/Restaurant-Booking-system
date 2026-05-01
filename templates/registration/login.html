@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm mt-5 border-0">
+            <div class="card-header bg-primary text-white text-center py-3">
+                <h3 class="mb-0">Secure Login</h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <!-- Render form fields safely -->
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label text-muted">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2 mt-2 fw-bold shadow-sm">Login</button>
+                </form>
+            </div>
+            <div class="card-footer bg-light text-center py-3 border-top-0">
+                <p class="mb-0 text-muted">Don't have an account? <a href="{% url 'register' %}" class="text-primary fw-bold text-decoration-none">Register here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add bootstrap form-control class to all inputs dynamically
+    document.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), select, textarea').forEach(el => el.classList.add('form-control'));
+</script>
+{% endblock %}

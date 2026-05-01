@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12 py-3 bg-white shadow-sm border rounded d-flex justify-content-between align-items-center">
+            <h2 class="mb-0 text-dark">Staff Terminal: Orders & Bills</h2>
+            <a href="{% url 'staff_booking_list' %}" class="btn btn-outline-secondary">Back to Bookings</a>
+        </div>
+    </div>
+    
+    <div class="table-responsive shadow-sm rounded border">
+        <table class="table table-hover align-middle bg-white mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th class="ps-4 py-3">Order ID</th>
+                    <th>Booking Info</th>
+                    <th>Items</th>
+                    <th>Total Price</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Controls</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td class="ps-4 fw-bold text-primary">#{{ order.id }}</td>
+                    <td>
+                        <strong>{{ order.booking.user.username }}</strong><br>
+                        <small class="text-muted">Table {{ order.booking.table.table_number }} | {{ order.booking.date|date:"m/d/Y" }}</small>
+                    </td>
+                    <td>
+                        <span class="text-truncate d-inline-block" style="max-width: 250px;" title="{{ order.items_description }}">
+                            {{ order.items_description }}
+                        </span>
+                    </td>
+                    <td class="h5 text-success">${{ order.total_price }}</td>
+                    <td>
+                        {% if order.is_paid %}
+                            <span class="badge bg-primary shadow-sm px-3 py-2">PAID</span>
+                        {% elif order.is_billed %}
+                            <span class="badge bg-success shadow-sm px-3 py-2">BILLED</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark shadow-sm px-3 py-2">PENDING</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        {% if not order.is_billed %}
+                            <a href="{% url 'create_order' order.booking.id %}" class="btn btn-outline-primary btn-sm me-1 shadow-sm px-3">Edit Order</a>
+                            <a href="{% url 'make_bill' order.id %}" class="btn btn-success btn-sm shadow-sm px-3" onclick="return confirm('Generate bill for this order? This cannot be undone.');">Make Bill</a>
+                        {% elif not order.is_paid %}
+                            <a href="{% url 'mark_paid' order.id %}" class="btn btn-primary btn-sm shadow-sm px-3" onclick="return confirm('Mark this order as paid?');">Mark Paid</a>
+                        {% else %}
+                            <button class="btn btn-secondary btn-sm shadow-sm px-3" disabled>Completed</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <h4 class="fw-light">No orders placed yet.</h4>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

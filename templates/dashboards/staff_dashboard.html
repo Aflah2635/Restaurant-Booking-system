@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2>Staff Analytics Hub</h2>
+            <span class="badge bg-warning text-dark fs-6 shadow-sm">Manager Level</span>
+        </div>
+        <div class="col-12">
+            <p class="text-muted border-bottom pb-3">Metrics aggregated exactly to the restaurants you own.</p>
+        </div>
+    </div>
+    
+    <div class="row g-4 mb-5">
+        <!-- KPI Card -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 bg-primary text-white">
+                <div class="card-body text-center d-flex flex-column justify-content-center py-5">
+                    <div class="text-uppercase fw-bold mb-2 text-white-50" style="letter-spacing: 1px;">Total Bookings Serviced</div>
+                    <h1 class="display-1 fw-bold mb-0 text-white">{{ total_bookings }}</h1>
+                </div>
+            </div>
+        </div>
+
+        <!-- Peak Hours -->
+        <div class="col-md-8">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white py-3 fw-bold">
+                    Peak Activity Hours
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush rounded-bottom">
+                        {% for peak in peak_hours %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <span class="fs-5"><i class="text-warning">🕒</i> {{ peak.start_time|time:"h:i A" }}</span>
+                                <span class="badge bg-secondary rounded-pill fs-6">{{ peak.count }} Reservations</span>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item py-4 text-center text-muted">No reservations recorded yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ChartJS Visualization -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 fw-bold">
+                    7-Day Rolling Volume
+                </div>
+                <div class="card-body">
+                    <canvas id="bookingsChart" style="max-height: 400px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Load Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const ctx = document.getElementById('bookingsChart').getContext('2d');
+    
+    const rawLabels = {{ daily_labels|safe }};
+    const rawData = {{ daily_data|safe }};
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: rawLabels,
+            datasets: [{
+                label: 'Bookings Volume',
+                data: rawData,
+                backgroundColor: 'rgba(255, 193, 7, 0.2)', // warning color
+                borderColor: 'rgba(255, 193, 7, 1)',
+                borderWidth: 3,
+                tension: 0.3,
+                fill: true,
+                pointRadius: 5,
+                pointBackgroundColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { borderDash: [2, 4] },
+                    ticks: { stepSize: 1 }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

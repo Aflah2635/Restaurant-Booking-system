@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12 py-3 bg-white shadow-sm border rounded d-flex justify-content-between align-items-center">
+            <h2 class="mb-0 text-dark">Table Analytics Matrix</h2>
+            <span class="badge bg-warning text-dark fs-6 shadow-sm">Manager Area</span>
+        </div>
+    </div>
+    
+    <div class="table-responsive shadow-sm rounded border">
+        <table class="table table-hover align-middle bg-white mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th class="ps-4 py-3">Restaurant Host</th>
+                    <th>Table Identifier (ID)</th>
+                    <th class="text-center">Physical Capacity</th>
+                    <th class="text-end pe-4">System Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for table in tables %}
+                <tr>
+                    <td class="ps-4 fw-bold text-primary">{{ table.restaurant.name }}</td>
+                    <td><span class="badge bg-secondary fs-6 shadow-sm">Table #{{ table.table_number }}</span></td>
+                    <td class="text-center">
+                        <span class="h5">{{ table.capacity }}</span><small class="text-muted ms-1">Seats</small>
+                    </td>
+                    <td class="text-end pe-4">
+                        <span class="badge bg-success rounded-pill px-3 shadow-sm">Active & Routable</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-5 text-muted">
+                        <h4 class="fw-light">No tables are currently configured or detected under your managed venues.</h4>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

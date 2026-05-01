@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm mt-5 border-0">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h3 class="mb-0">Create an Account</h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <!-- Render form fields safely -->
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label text-muted fw-bold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors }}</div>
+                            {% endif %}
+                            {% if field.help_text %}
+                                <div class="form-text mt-1 text-muted">{{ field.help_text|safe }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-success w-100 py-2 mt-3 fw-bold shadow-sm">Register</button>
+                </form>
+            </div>
+            <div class="card-footer bg-light text-center py-3 border-top-0">
+                <p class="mb-0 text-muted">Already have an account? <a href="{% url 'login' %}" class="text-success fw-bold text-decoration-none">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add bootstrap form-control class to all inputs natively rendered by Django
+    document.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), select, textarea').forEach(el => el.classList.add('form-control'));
+</script>
+{% endblock %}

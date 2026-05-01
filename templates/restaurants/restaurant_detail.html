@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="p-5 mb-4 bg-light rounded-3 shadow-sm border">
+        <div class="container-fluid py-2">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 class="display-5 fw-bold text-dark">{{ restaurant.name }}</h1>
+                    <p class="fs-4 text-muted">{{ restaurant.location }}</p>
+                </div>
+                <!-- Rating badge -->
+                <div class="bg-warning text-dark px-4 py-2 rounded shadow-sm text-center">
+                    <span class="d-block fs-2 fw-bold">{{ restaurant.average_rating }}</span>
+                    <small class="text-uppercase">out of 5</small>
+                </div>
+            </div>
+            <p class="col-md-8 fs-5 mt-3">{{ restaurant.description }}</p>
+            {% if request.user.role == 'Customer' %}
+                <a class="btn btn-primary btn-lg mt-2 shadow" href="{% url 'create_booking' %}">Make a Reservation</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-lg-8 mx-auto">
+            <h3 class="mb-4 border-bottom pb-2">Customer Reviews</h3>
+            
+            {% if reviews %}
+                <div class="list-group">
+                    {% for review in reviews %}
+                        <div class="list-group-item list-group-item-action mb-3 shadow-sm border rounded">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">
+                                    {% for i in "12345"|make_list %}
+                                        <span class="{% if forloop.counter <= review.rating %}text-warning{% else %}text-muted{% endif %}">★</span>
+                                    {% endfor %}
+                                </h5>
+                                <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                            </div>
+                            <p class="mb-1 mt-2 lead fs-6">"{{ review.comment }}"</p>
+                            <small class="text-muted fw-lighter float-end">Booking REF# {{ review.booking.id }}</small>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center bg-white p-5 rounded shadow-sm">
+                    <p class="text-muted mb-0 fs-5">No reviews have been submitted yet. Be the first!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

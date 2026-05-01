@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+.star-rating .star {
+    font-size: 2.2rem;
+    color: #dee2e6;
+    cursor: pointer;
+    transition: color 0.15s ease-in-out;
+    margin-right: 5px;
+}
+.star-rating .star.hover,
+.star-rating .star.selected {
+    color: #ffc107; /* Bootstrap Warning Color for Gold */
+}
+</style>
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="mb-0">Review: {{ booking.table.restaurant.name }}</h4>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted mb-4 border-bottom pb-3">
+                    <strong>Booking Ref:</strong> #{{ booking.id }}<br>
+                    <small>Visited on: {{ booking.date|date:"F j, Y" }}</small>
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">Overall Rating</label>
+                        <div class="star-rating user-select-none" id="starRating">
+                            <span class="star" data-value="1">&#9733;</span>
+                            <span class="star" data-value="2">&#9733;</span>
+                            <span class="star" data-value="3">&#9733;</span>
+                            <span class="star" data-value="4">&#9733;</span>
+                            <span class="star" data-value="5">&#9733;</span>
+                        </div>
+                        <div class="d-none">
+                            {{ form.rating }}
+                        </div>
+                        {% if form.rating.errors %}
+                            <div class="text-danger small mt-2 fw-semibold">{{ form.rating.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">Your Comment</label>
+                        {{ form.comment }}
+                        {% if form.comment.errors %}
+                            <div class="text-danger small mt-1 fw-semibold">{{ form.comment.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-success btn-lg shadow-sm">Publish Review</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // --- Star Rating Interface ---
+        const stars = document.querySelectorAll('.star-rating .star');
+        const ratingInput = document.querySelector('input[name="rating"]');
+
+        stars.forEach(star => {
+            // Hover mechanics
+            star.addEventListener('mouseover', function() {
+                const value = parseInt(this.getAttribute('data-value'));
+                stars.forEach(s => {
+                    const sValue = parseInt(s.getAttribute('data-value'));
+                    if (sValue <= value) s.classList.add('hover');
+                    else s.classList.remove('hover');
+                });
+            });
+
+            // Prevent lingering hover when mouse leaves module
+            star.addEventListener('mouseout', function() {
+                stars.forEach(s => s.classList.remove('hover'));
+            });
+
+            // Hardcode selection to the hidden input form physically tracking the DB
+            star.addEventListener('click', function() {
+                const value = parseInt(this.getAttribute('data-value'));
+                ratingInput.value = value;
+                stars.forEach(s => {
+                    const sValue = parseInt(s.getAttribute('data-value'));
+                    if (sValue <= value) s.classList.add('selected');
+                    else s.classList.remove('selected');
+                });
+            });
+        });
+        
+        // Ensure previously submitted ratings (if failure occurs) persist back into the UI visually
+        if (ratingInput.value) {
+            const preValue = parseInt(ratingInput.value);
+            stars.forEach(s => {
+                const sValue = parseInt(s.getAttribute('data-value'));
+                if (sValue <= preValue) s.classList.add('selected');
+            });
+        }
+
+        // --- Standard Form Injection ---
+        document.querySelectorAll('input:not([type="hidden"]):not([type="submit"]), select, textarea').forEach((element) => {
+            element.classList.add('form-control');
+            element.style.boxShadow = 'none';
+        });
+    });
+</script>
+{% endblock %}

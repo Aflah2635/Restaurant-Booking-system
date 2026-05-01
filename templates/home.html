@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center hero-banner px-4 py-5 mb-5 shadow">
+    <h1 class="display-4 fw-bold">Welcome to Restaurant Booking Service</h1>
+    <p class="lead mb-4">Discover the finest dining experiences and book your table effortlessly.</p>
+    <div>
+        <a href="{% url 'restaurant_list' %}" class="btn btn-primary btn-lg px-4 me-md-2">Browse Restaurants</a>
+        {% if not request.user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg px-4">Register Now</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row align-items-center g-5 py-5">
+    <div class="col-lg-6">
+        <h2 class="display-6 fw-bold lh-1 mb-3">Real-time availability at your fingertips.</h2>
+        <p class="lead">Skip the queue. Select a restaurant, choose your time block, and instantly secure your booking with our advanced capacity routing engine.</p>
+    </div>
+    <div class="col-10 col-sm-8 col-lg-6">
+        <div class="card p-4 shadow-sm bg-light">
+            <h4>Quick Links</h4>
+            <div class="d-grid gap-2 mt-3">
+                {% if request.user.is_authenticated %}
+                    {% if request.user.role == 'Staff' or request.user.role == 'Admin' %}
+                        <a href="{% url 'staff_dashboard' %}" class="btn btn-primary shadow-sm"><i class="fas fa-chart-line me-2"></i>Staff Dashboard</a>
+                        <a href="{% url 'staff_booking_list' %}" class="btn btn-outline-primary shadow-sm"><i class="fas fa-calendar-alt me-2"></i>Manage Bookings</a>
+                        <a href="{% url 'staff_orders_list' %}" class="btn btn-outline-success shadow-sm"><i class="fas fa-receipt me-2"></i>Manage Orders</a>
+                    {% else %}
+                        <a href="{% url 'create_booking' %}" class="btn btn-success">Make a Booking</a>
+                        <a href="{% url 'customer_booking_list' %}" class="btn btn-outline-secondary">View My Itinerary</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-secondary">Login to Book</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

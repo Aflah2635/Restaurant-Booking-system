@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 mt-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h3 class="mb-0 fw-bold text-center">Secure Your Reservation</h3>
+            </div>
+            <div class="card-body p-4 p-md-5">
+                <form id="booking-form" method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted text-uppercase small">Restaurant Venue</label>
+                        {{ form.restaurant }}
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-6">
+                            <label class="form-label fw-bold text-muted text-uppercase small">Guests Count</label>
+                            {{ form.number_of_guests }}
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold text-muted text-uppercase small">Date</label>
+                            {{ form.date }}
+                        </div>
+                    </div>
+
+                    <!-- Hidden fields to hold mathematical selected timeframe -->
+                    <input type="hidden" name="start_time" id="id_start_time">
+                    <input type="hidden" name="end_time" id="id_end_time">
+
+                    <!-- Dynamic Timeslot Selection Field -->
+                    <div class="mb-5 bg-light p-4 rounded border" id="slots-container">
+                        <h6 class="mb-3 fw-bold text-center">Select Available Block</h6>
+                        <div id="slots-list" class="d-flex flex-wrap justify-content-center gap-2">
+                            <span class="text-muted small text-center d-block w-100">Select parameter values above to calculate time slots.</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="submit-btn" class="btn btn-primary btn-lg w-100 shadow" disabled autocomplete="off">Validate & Confirm Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Add bootstrap form-control styling dynamically
+    document.querySelectorAll('select, input:not([type="hidden"])').forEach(el => el.classList.add('form-select', 'form-control'));
+
+    const restaurantSelect = document.getElementById('id_restaurant');
+    const dateInput = document.getElementById('id_date');
+    const guestsInput = document.getElementById('id_number_of_guests');
+    const slotsList = document.getElementById('slots-list');
+    
+    const startTimeInput = document.getElementById('id_start_time');
+    const endTimeInput = document.getElementById('id_end_time');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function fetchSlots() {
+        const restaurant_id = restaurantSelect.value;
+        const date_str = dateInput.value;
+        const guests = guestsInput.value;
+
+        // Reset submit constraint if query changes
+        startTimeInput.value = "";
+        endTimeInput.value = "";
+        submitBtn.disabled = true;
+
+        if (!restaurant_id || !date_str || !guests) return;
+
+        slotsList.innerHTML = '<div class="spinner-border text-primary spinner-border-sm" role="status"></div>';
+
+        const url = `/bookings/api/available-slots/?restaurant_id=${restaurant_id}&date=${date_str}&guests=${guests}`;
+        
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                slotsList.innerHTML = '';
+                if (data.slots.length === 0) {
+                    slotsList.innerHTML = '<span class="badge bg-secondary py-2 fs-6">No operational blocks defined or available.</span>';
+                    return;
+                }
+
+                data.slots.forEach(slot => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.innerText = slot.display_time;
+                    btn.className = 'btn btn-sm px-3 shadow-sm';
+                    
+                    if (slot.available) {
+                        btn.classList.add('btn-outline-success');
+                        btn.style.cursor = 'pointer';
+                        
+                        btn.addEventListener('click', () => {
+                            // Deselect all logic via resetting classes
+                            Array.from(slotsList.children).forEach(c => {
+                                if(c.classList.contains('btn-success')) {
+                                    c.classList.replace('btn-success', 'btn-outline-success');
+                                }
+                            });
+                            btn.classList.replace('btn-outline-success', 'btn-success');
+                            
+                            // Set hidden fields
+                            startTimeInput.value = slot.start_time;
+                            endTimeInput.value = slot.end_time;
+                            submitBtn.disabled = false;
+                        });
+                    } else {
+                        btn.classList.add('btn-secondary');
+                        btn.style.opacity = '0.5';
+                        btn.style.cursor = 'not-allowed';
+                        btn.title = 'Capacity Exceeded';
+                    }
+                    slotsList.appendChild(btn);
+                });
+            })
+            .catch(error => {
+                console.error("Error fetching slots:", error);
+                slotsList.innerHTML = '<span class="text-danger small">Network Error. Check console.</span>';
+            });
+    }
+
+    restaurantSelect.addEventListener('change', fetchSlots);
+    dateInput.addEventListener('change', fetchSlots);
+    guestsInput.addEventListener('input', fetchSlots);
+});
+</script>
+{% endblock %}
